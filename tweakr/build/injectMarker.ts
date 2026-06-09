@@ -17,7 +17,7 @@ import type {
 const traverse = ((_traverse as unknown as { default?: typeof _traverse }).default ?? _traverse) as typeof _traverse;
 const generate = ((_generate as unknown as { default?: typeof _generate }).default ?? _generate) as typeof _generate;
 
-const MARKER_ATTR = 'data-vcl-owner';
+const MARKER_ATTR = 'data-tweakr-owner';
 type ComponentFn = FunctionDeclaration | FunctionExpression | ArrowFunctionExpression;
 
 /** Owner string from `export const tweaks = defineTweaks('Name', ...)`. Same
@@ -99,7 +99,7 @@ function findComponentFn(ast: ReturnType<typeof parse>): ComponentFn | null {
   return null;
 }
 
-/** Append `data-vcl-owner="owner"` to the JSXElement's opening attributes —
+/** Append `data-tweakr-owner="owner"` to the JSXElement's opening attributes —
  *  but only if no attribute by that name is already present (idempotency). */
 function addMarkerAttribute(el: JSXElement, owner: string): boolean {
   const exists = el.openingElement.attributes.some(
@@ -172,7 +172,7 @@ export function injectOwnerMarker(filePath: string, src: string): string | null 
   } catch (err) {
     // A bad component file must not crash the dev server.
     // eslint-disable-next-line no-console
-    console.warn(`[vcl] injectOwnerMarker: skipped ${filePath}:`, err);
+    console.warn(`[tweakr] injectOwnerMarker: skipped ${filePath}:`, err);
     return null;
   }
 }

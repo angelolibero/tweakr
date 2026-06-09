@@ -10,5 +10,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 );
 
 if (import.meta.env.DEV) {
-  import("../vcl/panel/inject").then((m) => m.mountPanel());
+  import("../tweakr/panel/inject").then((m) => m.mountPanel());
 }

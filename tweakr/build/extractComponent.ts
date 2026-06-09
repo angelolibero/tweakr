@@ -22,12 +22,12 @@ const compoundFieldOrder = (s: CompoundSpec) => [...s[0], ...s[1]];
 
 function fail(filePath: string, node: Node | null | undefined, msg: string): never {
   const loc = node?.loc ? ` (line ${node.loc.start.line}, col ${node.loc.start.column + 1})` : '';
-  throw new Error(`[vcl] ${filePath}${loc}: ${msg}`);
+  throw new Error(`[tweakr] ${filePath}${loc}: ${msg}`);
 }
 
 function rangeOf(filePath: string, node: Node): SourceRange {
   if (!node.loc) {
-    throw new Error(`[vcl] ${filePath}: node missing loc`);
+    throw new Error(`[tweakr] ${filePath}: node missing loc`);
   }
   return {
     file: filePath,
@@ -163,7 +163,7 @@ function extractCompoundFields(filePath: string, valueExpr: Expression, kind: Co
     const key = sub.key.type === 'Identifier' ? sub.key.name : sub.key.type === 'StringLiteral' ? sub.key.value : null;
     if (!key) fail(filePath, sub, `zT.${kind}() value: key must be an identifier or string literal`);
     if (numSet.has(key) || colorSet.has(key)) found.set(key, sub.value as Expression);
-    else console.warn(`[vcl] ${filePath}: zT.${kind}() value has extra field "${key}" — ignored`);
+    else console.warn(`[tweakr] ${filePath}: zT.${kind}() value has extra field "${key}" — ignored`);
   }
   const out: Record<string, TweakFieldEntry> = {};
   for (const key of compoundFieldOrder(COMPOUND_SPECS[kind])) {

@@ -90,7 +90,7 @@ function statusLabel(status: BridgeStatus): string {
 
 function handleClose(): void {
   if (typeof window === "undefined" || !window.parent) return;
-  window.parent.postMessage({ type: "vcl-close" }, "*");
+  window.parent.postMessage({ type: "tweakr-close" }, "*");
 }
 
 interface ControlRowProps {

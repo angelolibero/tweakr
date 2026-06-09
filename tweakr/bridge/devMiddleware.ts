@@ -17,10 +17,10 @@ export interface Bridge {
 
 type EditHandler = (msg: EditMessage) => Promise<void> | void;
 
-const WS_PATH = '/__vcl';
+const WS_PATH = '/__tweakr';
 
 /**
- * Attach a WebSocket bridge to Vite's HTTP server at `/__vcl`.
+ * Attach a WebSocket bridge to Vite's HTTP server at `/__tweakr`.
  *
  * - Uses `noServer: true` and intercepts only the matching upgrade path so
  *   Vite's HMR upgrade path is left untouched.

@@ -4,7 +4,7 @@
 // Tweakr's whole pitch is that edits are deterministic byte-range rewrites —
 // no model calls, no tokens, no network round-trips in the edit path. This
 // script makes that a *checked invariant* instead of a claim: it scans the
-// engine (vcl/) for AI SDKs and outbound HTTP clients and fails the build if
+// engine (tweakr/) for AI SDKs and outbound HTTP clients and fails the build if
 // any appear. Wired into CI (.github/workflows/ci.yml), so a PR that smuggles
 // in a fetch() to some model API turns the pipeline red.
 //
@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url)) + '/..';
-const SCAN_DIR = path.join(root, 'vcl');
+const SCAN_DIR = path.join(root, 'tweakr');
 const EXTS = new Set(['.ts', '.tsx', '.js', '.mjs', '.cjs']);
 
 // Each rule: a label and a regex. Hit on any → fail.
@@ -70,7 +70,7 @@ if (violations.length > 0) {
     console.error(`    ${v.text}`);
   }
   console.error(
-    `\n${violations.length} forbidden reference(s) found under vcl/.\n` +
+    `\n${violations.length} forbidden reference(s) found under tweakr/.\n` +
       'Tweakr edits are byte-range rewrites — keep model SDKs and outbound\n' +
       'HTTP out of the engine. (Need generative work? That belongs in your\n' +
       'own agent, outside this tool.)\n',
@@ -78,4 +78,4 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log('✓ no-AI guard passed — vcl/ contains no model SDKs or outbound HTTP.');
+console.log('✓ no-AI guard passed — tweakr/ contains no model SDKs or outbound HTTP.');

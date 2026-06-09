@@ -11,14 +11,14 @@ export interface InspectController {
 }
 
 interface InspectPickMessage {
-  type: "vcl-inspect-pick";
+  type: "tweakr-inspect-pick";
   owner: string;
 }
 
 function isInspectPick(value: unknown): value is InspectPickMessage {
   if (typeof value !== "object" || value === null) return false;
   const obj = value as { type?: unknown; owner?: unknown };
-  return obj.type === "vcl-inspect-pick" && typeof obj.owner === "string";
+  return obj.type === "tweakr-inspect-pick" && typeof obj.owner === "string";
 }
 
 function postToParent(payload: unknown): void {
@@ -33,9 +33,9 @@ function postToParent(payload: unknown): void {
 /**
  * Owns the inspect-mode handshake with the host page via postMessage.
  *
- * - `toggle()` flips state and notifies the host with vcl-inspect-on/off.
+ * - `toggle()` flips state and notifies the host with tweakr-inspect-on/off.
  * - `locate(owner)` asks the host to scroll + flash that owner in the page.
- * - Listens for vcl-inspect-pick from the host (origin-checked) and exposes
+ * - Listens for tweakr-inspect-pick from the host (origin-checked) and exposes
  *   the picked owner until the consumer calls consumePick().
  * - On unmount, removes the listener and tells the host to leave inspect mode.
  */
@@ -51,13 +51,13 @@ export function useInspect(): InspectController {
   const toggle = useCallback(() => {
     setActive((prev) => {
       const next = !prev;
-      postToParent({ type: next ? "vcl-inspect-on" : "vcl-inspect-off" });
+      postToParent({ type: next ? "tweakr-inspect-on" : "tweakr-inspect-off" });
       return next;
     });
   }, []);
 
   const locate = useCallback((owner: string) => {
-    postToParent({ type: "vcl-locate", owner });
+    postToParent({ type: "tweakr-locate", owner });
   }, []);
 
   const consumePick = useCallback(() => {
@@ -74,7 +74,7 @@ export function useInspect(): InspectController {
     return () => {
       window.removeEventListener("message", onMessage);
       if (activeRef.current) {
-        postToParent({ type: "vcl-inspect-off" });
+        postToParent({ type: "tweakr-inspect-off" });
       }
     };
   }, []);

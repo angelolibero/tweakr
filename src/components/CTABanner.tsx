@@ -1,4 +1,4 @@
-import { defineTweaks, z } from "../../vcl/shared/schema";
+import { defineTweaks, z } from "../../tweakr/shared/schema";
 import { GITHUB_URL } from "../links";
 
 export const tweaks = defineTweaks("CTABanner", {

@@ -1,11 +1,11 @@
 ---
 name: add-tweak
-description: Add a declared Tweakr tweak to a React component or to the Tailwind theme. Trigger when the user asks to add a tweak, expose a knob, make something tweakable, declare a control on a component, or add a design token in a Tweakr (Visual Control Layer) project.
+description: Add a declared Tweakr tweak to a React component or to the Tailwind theme. Trigger when the user asks to add a tweak, expose a knob, make something tweakable, declare a control on a component, or add a design token in a Tweakr project.
 ---
 
 # add-tweak
 
-Encodes the Tweakr "add a tweak" convention (the Visual Control Layer engine under `vcl/`) so a fresh Claude Code session can do it correctly without consulting the codebase.
+Encodes the Tweakr "add a tweak" convention (the Tweakr engine under `tweakr/`) so a fresh Claude Code session can do it correctly without consulting the codebase.
 
 ## 1. When to invoke
 
@@ -36,7 +36,7 @@ If unclear, ask once: "Should this be a control on `<ComponentName>` only, or a 
    ```
    If it's missing, create one near the top of the file, right after the imports:
    ```ts
-   import { defineTweaks, z } from '../../vcl/shared/schema';
+   import { defineTweaks, z } from '../../tweakr/shared/schema';
 
    export const tweaks = defineTweaks('Hero', {
      // new entries go here
@@ -92,7 +92,7 @@ Two declaration surfaces, both supported:
 | `z.string()` | string | Plain string. Any other `.regex(...)` is allowed but ignored for kind. |
 | `z.boolean()` | boolean | No args. `value: true` or `value: false`. |
 
-**(B) `zT.*` helpers** — preferred for anything beyond the 5 core. Import from the same module: `import { defineTweaks, zT } from '../../vcl/shared/schema'`. The extractor recognizes `zT.<method>(...)` calls by name; args carry the meta directly.
+**(B) `zT.*` helpers** — preferred for anything beyond the 5 core. Import from the same module: `import { defineTweaks, zT } from '../../tweakr/shared/schema'`. The extractor recognizes `zT.<method>(...)` calls by name; args carry the meta directly.
 
 | Helper | Kind | `value:` shape | Notes |
 | --- | --- | --- | --- |
@@ -142,7 +142,7 @@ export function Card() {
 
 **After:**
 ```tsx
-import { defineTweaks, z } from '../../vcl/shared/schema';
+import { defineTweaks, z } from '../../tweakr/shared/schema';
 
 export const tweaks = defineTweaks('Card', {
   title: {
@@ -178,10 +178,10 @@ That's the entire change. No other file is touched.
 
 ## 8. Verification
 
-Just save the file(s). The Vite plugin (`vcl/build/plugin.ts`) watches:
+Just save the file(s). The Vite plugin (`tweakr/build/plugin.ts`) watches:
 - All `.tsx` files under `src/components/`.
 - `src/index.css`.
 
-On each save it re-extracts. If a schema or value is malformed, the extractor throws with `[vcl] <file> (line N, col M): <reason>` in the **dev server console**. Read that message, fix the offending node, save again.
+On each save it re-extracts. If a schema or value is malformed, the extractor throws with `[tweakr] <file> (line N, col M): <reason>` in the **dev server console**. Read that message, fix the offending node, save again.
 
 If the dev server is not running, no verification is possible from the agent side — leave that to the user. Do **not** start the dev server yourself; do **not** run `vite`, `pnpm dev`, `npm run dev`, or any build command.

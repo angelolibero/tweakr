@@ -56,7 +56,7 @@ The constraint is the feature: **only what you declare is editable.** No free‑
 5. HMR       Vite reloads; the change is on screen and in your file
 ```
 
-No AI anywhere on that path. It's a parser, a JSON map, a WebSocket, and a string splice. You can read the entire engine in an afternoon (~1,200 lines under [`vcl/`](vcl/)).
+No AI anywhere on that path. It's a parser, a JSON map, a WebSocket, and a string splice. You can read the entire engine in an afternoon (~1,200 lines under [`tweakr/`](tweakr/)).
 
 ---
 
@@ -91,7 +91,7 @@ Tweak the hero title, drag the padding, recolor an accent — then look at the m
 Add an inline schema at the top of any `src/components/*.tsx` file. Each entry is exactly `{ schema, value }`:
 
 ```tsx
-import { defineTweaks, z } from '../../vcl/shared/schema';
+import { defineTweaks, z } from '../../tweakr/shared/schema';
 
 export const tweaks = defineTweaks('Hero', {
   title:     { schema: z.string(),                              value: 'Tweakr' },
@@ -151,7 +151,7 @@ The claim "no AI in the tool" is easy to make and hard to trust. So it's a check
 npm run check:no-ai
 ```
 
-[`scripts/check-no-ai.mjs`](scripts/check-no-ai.mjs) scans the engine (`vcl/`) for model SDKs and outbound HTTP clients and **fails** if any appear. It runs in CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) on every push and PR — so a change that smuggles a `fetch()` to some model API turns the build red. The only network call in the whole engine is a WebSocket to your own dev server on `localhost`.
+[`scripts/check-no-ai.mjs`](scripts/check-no-ai.mjs) scans the engine (`tweakr/`) for model SDKs and outbound HTTP clients and **fails** if any appear. It runs in CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) on every push and PR — so a change that smuggles a `fetch()` to some model API turns the build red. The only network call in the whole engine is a WebSocket to your own dev server on `localhost`.
 
 ### Prove the loop end‑to‑end
 
@@ -184,7 +184,7 @@ That's the loop Tweakr is built for: **AI generates, a deterministic tool refine
 ## What it is — and isn't
 
 **Is:**
-- A starter you clone to build a Tweakr‑powered app, plus the reusable engine in [`vcl/`](vcl/).
+- A starter you clone to build a Tweakr‑powered app, plus the reusable engine in [`tweakr/`](tweakr/).
 - A constrained, declarative control surface: only declared levers are editable.
 
 **Isn't:**
@@ -202,7 +202,7 @@ src/                      the demo app — a meta landing built with Tweakr
   index.css               Tailwind v4 entry; @theme { --color-* } is the token source
   components/             Hero · FeatureGrid · HowItWorks · CTABanner (each declares tweaks)
   examples/               extra component samples (not extracted)
-vcl/                      the engine (the "Visual Control Layer")
+tweakr/                      the engine
   shared/                 defineTweaks() helper + TweakMap / TweakEntry types
   build/                  Vite plugin · Babel AST extractor · CSS @theme extractor
   bridge/                 WebSocket dev middleware + surgical source writer
@@ -210,7 +210,7 @@ vcl/                      the engine (the "Visual Control Layer")
   panel-app/              the control panel UI (isolated in an iframe)
 scripts/
   verify-loop.mjs         end-to-end integration test against the live dev server
-  check-no-ai.mjs         CI guard: fails if any AI SDK / outbound HTTP enters vcl/
+  check-no-ai.mjs         CI guard: fails if any AI SDK / outbound HTTP enters tweakr/
 ```
 
 ---

@@ -10,7 +10,7 @@ import { WebSocket } from 'ws';
 
 const root = path.dirname(fileURLToPath(import.meta.url)) + '/..';
 const MAP_PATH = path.join(root, 'tweak-map.json');
-const URL = 'ws://localhost:5174/__vcl';
+const URL = 'ws://localhost:5174/__tweakr';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

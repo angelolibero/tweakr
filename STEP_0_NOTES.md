@@ -4,8 +4,8 @@ Terse log of what we proved, what we chose, and what we punted. Companion to `..
 
 ## Proven
 
-- **Check 1 — Declare.** `defineTweaks(...)` is recognized by the Babel-based extractor in `vcl/build/extractComponent.ts`; `@theme { --color-* }` is scanned by `vcl/build/extractTokens.ts`. `tweak-map.json` regenerates on dev start and on every save with one entry per declared tweak.
-- **Check 2 — Edit deterministically.** All five kinds round-trip (enum, number, string, color, boolean) plus the token kind. `git diff` after each edit shows exactly one literal changed and no surrounding formatting noise. No AI SDK, no AI network call appears anywhere under `vcl/`.
+- **Check 1 — Declare.** `defineTweaks(...)` is recognized by the Babel-based extractor in `tweakr/build/extractComponent.ts`; `@theme { --color-* }` is scanned by `tweakr/build/extractTokens.ts`. `tweak-map.json` regenerates on dev start and on every save with one entry per declared tweak.
+- **Check 2 — Edit deterministically.** All five kinds round-trip (enum, number, string, color, boolean) plus the token kind. `git diff` after each edit shows exactly one literal changed and no surrounding formatting noise. No AI SDK, no AI network call appears anywhere under `tweakr/`.
 - **Check 3 — Self-maintain.** Renaming a control field inside `defineTweaks` makes the old entry disappear and the new one appear in the same broadcast; deleting a component file drops its entries; restoring it brings them back. The schema is the only registry.
 - **Check 4 — Agent-generated tweak.** `borderRadius` was added to `TestCard` by an agent in a single prompt, picked up without restart, and edited deterministically afterwards.
 - **Realistic fixture.** Beyond the original `TestCard`, the app now mounts `Hero`, `Button`, `FeatureGrid`, `PricingCard` (×3) — **28 declared component tweaks plus 5 design tokens**, all roundtripping through the same loop.
@@ -30,25 +30,25 @@ All three are robust because (a) the writer always re-reads the file before spli
 ## Deferred / known limits
 
 - **Race window.** Writer reads source → splices new value into recorded range → writes back. If an external process mutates the same file between the read and write, we lose. Hasn't bitten in practice (Prettier fires on user-save, not on bridge writes) but the window is real.
-- **Dimensional tokens** (`rem`, `px`, etc.). `TweakKind` here is `enum | number | string | color | boolean` — see `vcl/shared/types.ts`. Adding `'dimension'` is a Step 1 / Slot 3 task; not in scope here.
+- **Dimensional tokens** (`rem`, `px`, etc.). `TweakKind` here is `enum | number | string | color | boolean` — see `tweakr/shared/types.ts`. Adding `'dimension'` is a Step 1 / Slot 3 task; not in scope here.
 - **JSX call-site values** (`<Card variant="..." />`). Out of scope. Values live in `defineTweaks`.
 - **Tailwind-via-className edits** (`bg-primary` inside `className=""`). Out of scope. Tokens are edited via `@theme` only.
 - **Agent skill.** The "add a tweak" know-how at `.claude/skills/` is owned by Slot 2 and not in this slot's diff.
 
 ## Engine stats
 
-`wc -l` under `vcl/`:
+`wc -l` under `tweakr/`:
 
 ```
-  53  vcl/shared/types.ts
-  37  vcl/shared/schema.ts
-  92  vcl/build/plugin.ts
- 182  vcl/build/extractComponent.ts
-  91  vcl/build/extractTokens.ts
- 162  vcl/bridge/devMiddleware.ts
- 151  vcl/bridge/writer.ts
-  57  vcl/panel/inject.tsx
- 195  vcl/panel/Panel.tsx
+  53  tweakr/shared/types.ts
+  37  tweakr/shared/schema.ts
+  92  tweakr/build/plugin.ts
+ 182  tweakr/build/extractComponent.ts
+  91  tweakr/build/extractTokens.ts
+ 162  tweakr/bridge/devMiddleware.ts
+ 151  tweakr/bridge/writer.ts
+  57  tweakr/panel/inject.tsx
+ 195  tweakr/panel/Panel.tsx
 ----
 1020 total
 ```

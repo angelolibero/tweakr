@@ -1,13 +1,13 @@
 // Host-side inspect runtime: hover -> accent frame + label, click -> onPick(owner).
 // Pure DOM, inline styles only. No React, no Tailwind.
-// Tracks elements with `data-vcl-owner` attribute (injected by Slot E1).
+// Tracks elements with `data-tweakr-owner` attribute (injected by Slot E1).
 
 // Cyan — matches the panel's --primary so inspect feels part of Tweakr.
 const ACCENT = 'oklch(0.73 0.14 208)';
 const ACCENT_INK = 'oklch(0.2 0 0)';
 const Z = '2147483646';
-const SELECTOR = '[data-vcl-owner]';
-const PANEL_ROOT_ID = 'vcl-host-root';
+const SELECTOR = '[data-tweakr-owner]';
+const PANEL_ROOT_ID = 'tweakr-host-root';
 
 interface State {
   frame: HTMLDivElement;
@@ -77,7 +77,7 @@ function updateFromPoint(s: State, x: number, y: number): void {
   if (!hit || isInsidePanel(hit)) return hide(s);
   const owned = (hit as Element).closest(SELECTOR) as HTMLElement | null;
   if (!owned) return hide(s);
-  const owner = owned.getAttribute('data-vcl-owner');
+  const owner = owned.getAttribute('data-tweakr-owner');
   if (!owner) return hide(s);
   s.target = owned;
   s.owner = owner;
@@ -99,7 +99,7 @@ export function startInspect(opts: { onPick: (owner: string) => void }): void {
   if (state) return;
 
   const frame = document.createElement('div');
-  frame.setAttribute('data-vcl-inspect', 'frame');
+  frame.setAttribute('data-tweakr-inspect', 'frame');
   frame.style.cssText =
     `position:fixed;left:0;top:0;width:0;height:0;` +
     `border:1.5px solid ${ACCENT};box-sizing:border-box;` +
@@ -108,7 +108,7 @@ export function startInspect(opts: { onPick: (owner: string) => void }): void {
     `pointer-events:auto;z-index:${Z};display:none;background:rgba(6,182,212,.06);`;
 
   const label = document.createElement('div');
-  label.setAttribute('data-vcl-inspect', 'label');
+  label.setAttribute('data-tweakr-inspect', 'label');
   label.style.cssText =
     `position:fixed;left:0;top:0;background:${ACCENT};color:${ACCENT_INK};` +
     `font:600 10px/1 -apple-system,BlinkMacSystemFont,ui-sans-serif,system-ui;` +
@@ -169,7 +169,7 @@ export function stopInspect(): void {
 
 export function locate(owner: string): void {
   const el = document.querySelector(
-    `[data-vcl-owner="${CSS.escape(owner)}"]`
+    `[data-tweakr-owner="${CSS.escape(owner)}"]`
   ) as HTMLElement | null;
   if (!el) return;
   el.scrollIntoView({ block: 'center', behavior: 'smooth' });

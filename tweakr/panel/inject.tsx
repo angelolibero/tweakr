@@ -2,11 +2,11 @@
 // Runs in the host DOM and mounts an isolated <iframe> that loads the panel app.
 // No React, no Tailwind, no shadcn — pure DOM + inline styles + one scoped
 // <style> tag so we never leak anything into the host page. Every rule is
-// namespaced under #vcl-host-root, so it cannot reach host elements.
+// namespaced under #tweakr-host-root, so it cannot reach host elements.
 
-const ROOT_ID = 'vcl-host-root';
-const STYLE_ID = 'vcl-host-style';
-const PANEL_URL = '/vcl/panel-app/index.html';
+const ROOT_ID = 'tweakr-host-root';
+const STYLE_ID = 'tweakr-host-style';
+const PANEL_URL = '/tweakr/panel-app/index.html';
 const Z = '2147483647';
 
 let mounted = false;
@@ -34,7 +34,7 @@ let refs: PanelRefs | null = null;
 // Scoped styling for the floating trigger. Hover / press / open states live
 // here as real CSS so the interactions feel native instead of JS-jittery.
 const HOST_CSS = `
-#${ROOT_ID} .vcl-trigger {
+#${ROOT_ID} .tweakr-trigger {
   position: fixed;
   bottom: 18px;
   right: 18px;
@@ -64,13 +64,13 @@ const HOST_CSS = `
     box-shadow 0.18s ease;
   -webkit-font-smoothing: antialiased;
 }
-#${ROOT_ID} .vcl-trigger svg {
+#${ROOT_ID} .tweakr-trigger svg {
   width: 15px;
   height: 15px;
   stroke: #22d3ee;
   transition: stroke 0.18s ease;
 }
-#${ROOT_ID} .vcl-trigger:hover {
+#${ROOT_ID} .tweakr-trigger:hover {
   background: rgba(42, 42, 46, 0.78);
   transform: translateY(-1px);
   box-shadow:
@@ -78,20 +78,20 @@ const HOST_CSS = `
     0 1px 2px rgba(0, 0, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
-#${ROOT_ID} .vcl-trigger:active {
+#${ROOT_ID} .tweakr-trigger:active {
   transform: translateY(0) scale(0.97);
 }
-#${ROOT_ID} .vcl-trigger[aria-pressed="true"] {
+#${ROOT_ID} .tweakr-trigger[aria-pressed="true"] {
   border-color: rgba(34, 211, 238, 0.55);
   box-shadow:
     0 8px 24px -6px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(34, 211, 238, 0.25),
     0 0 20px -2px rgba(34, 211, 238, 0.45);
 }
-#${ROOT_ID} .vcl-trigger[aria-pressed="true"] svg {
+#${ROOT_ID} .tweakr-trigger[aria-pressed="true"] svg {
   stroke: #67e8f9;
 }
-#${ROOT_ID} .vcl-panel {
+#${ROOT_ID} .tweakr-panel {
   position: fixed;
   top: 0;
   right: 0;
@@ -108,14 +108,14 @@ const HOST_CSS = `
     opacity 0.24s ease;
   will-change: transform;
 }
-#${ROOT_ID} .vcl-panel[data-open="true"] {
+#${ROOT_ID} .tweakr-panel[data-open="true"] {
   opacity: 1;
   transform: translateX(0);
   pointer-events: auto;
 }
 @media (prefers-reduced-motion: reduce) {
-  #${ROOT_ID} .vcl-trigger,
-  #${ROOT_ID} .vcl-panel {
+  #${ROOT_ID} .tweakr-trigger,
+  #${ROOT_ID} .tweakr-panel {
     transition: none;
   }
 }
@@ -145,11 +145,11 @@ function onMessage(ev: MessageEvent): void {
   const data = ev.data as { type?: unknown; owner?: unknown } | null;
   if (!data || typeof data !== 'object') return;
   const type = data.type;
-  if (type === 'vcl-close') {
+  if (type === 'tweakr-close') {
     setOpen(false);
     return;
   }
-  if (type === 'vcl-inspect-on') {
+  if (type === 'tweakr-inspect-on') {
     if (inspectOn) return;
     inspectOn = true;
     loadInspect().then((mod) => {
@@ -159,7 +159,7 @@ function onMessage(ev: MessageEvent): void {
           const win = refs?.iframe.contentWindow;
           if (!win) return;
           win.postMessage(
-            { type: 'vcl-inspect-pick', owner },
+            { type: 'tweakr-inspect-pick', owner },
             window.location.origin
           );
         },
@@ -167,7 +167,7 @@ function onMessage(ev: MessageEvent): void {
     });
     return;
   }
-  if (type === 'vcl-inspect-off') {
+  if (type === 'tweakr-inspect-off') {
     if (!inspectOn) return;
     inspectOn = false;
     if (inspectModulePromise) {
@@ -175,7 +175,7 @@ function onMessage(ev: MessageEvent): void {
     }
     return;
   }
-  if (type === 'vcl-locate' && typeof data.owner === 'string') {
+  if (type === 'tweakr-locate' && typeof data.owner === 'string') {
     const owner = data.owner;
     loadInspect().then((mod) => mod.locate(owner));
     return;
@@ -220,14 +220,14 @@ export function mountPanel(): void {
 
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'vcl-trigger';
+  button.className = 'tweakr-trigger';
   button.innerHTML = `${TRIGGER_SVG}<span>Tweakr</span>`;
   button.setAttribute('aria-pressed', 'false');
   button.setAttribute('aria-label', 'Toggle Tweakr panel');
   button.addEventListener('click', () => setOpen(!isOpen()));
 
   const wrapper = document.createElement('div');
-  wrapper.className = 'vcl-panel';
+  wrapper.className = 'tweakr-panel';
   wrapper.dataset.open = 'false';
 
   const iframe = document.createElement('iframe');

@@ -37,11 +37,11 @@ function listTsxFiles(dir: string, root?: string): string[] {
   return files.map((f) => path.join(dir, f));
 }
 
-export function visualControlLayer(): Plugin {
+export function tweakr(): Plugin {
   let root = process.cwd();
 
   return {
-    name: 'visual-control-layer',
+    name: 'tweakr',
     // Run before @vitejs/plugin-react's JSX transform so we mark JSX while it's
     // still TSX source — the React plugin will then compile our marked elements.
     enforce: 'pre',
@@ -105,7 +105,7 @@ export function visualControlLayer(): Plugin {
         if (!entry) {
           // eslint-disable-next-line no-console
           console.warn(
-            `[vcl] edit for unknown id: ${msg.id}${msg.subKey ? ` (subKey: ${msg.subKey})` : ''}`,
+            `[tweakr] edit for unknown id: ${msg.id}${msg.subKey ? ` (subKey: ${msg.subKey})` : ''}`,
           );
           return;
         }
@@ -115,7 +115,7 @@ export function visualControlLayer(): Plugin {
         } catch (err) {
           // eslint-disable-next-line no-console
           console.error(
-            `[vcl] writeTweak failed for id=${msg.id}${msg.subKey ? ` subKey=${msg.subKey}` : ''}:`,
+            `[tweakr] writeTweak failed for id=${msg.id}${msg.subKey ? ` subKey=${msg.subKey}` : ''}:`,
             err,
           );
         }

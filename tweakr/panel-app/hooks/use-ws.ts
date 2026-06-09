@@ -22,7 +22,7 @@ export interface TweakBridge {
   ) => void;
 }
 
-const WS_PATH = "/__vcl";
+const WS_PATH = "/__tweakr";
 const NUMBER_THROTTLE_MS = 60;
 const MAX_BACKOFF_MS = 10_000;
 const INITIAL_BACKOFF_MS = 500;
@@ -39,7 +39,7 @@ function isServerMessage(value: unknown): value is ServerMessage {
 }
 
 /**
- * Owns the WebSocket connection to the dev bridge at `/__vcl`.
+ * Owns the WebSocket connection to the dev bridge at `/__tweakr`.
  *
  * - Auto-reconnects with exponential backoff (capped at 10s).
  * - Stores the latest TweakMap and surfaces server errors.

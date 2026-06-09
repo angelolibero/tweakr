@@ -16,7 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       # The promise, enforced: fail the build if any AI SDK or outbound HTTP
-      # call sneaks into the engine under vcl/.
+      # call sneaks into the engine under tweakr/.
       - name: No-AI guard
         run: npm run check:no-ai
       - name: Typecheck + build

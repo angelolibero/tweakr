@@ -1,4 +1,4 @@
-import { defineTweaks, z } from "../../vcl/shared/schema";
+import { defineTweaks, z } from "../../tweakr/shared/schema";
 import { GITHUB_URL, STACKBLITZ_URL } from "../links";
 
 export const tweaks = defineTweaks("Hero", {

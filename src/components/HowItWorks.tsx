@@ -1,4 +1,4 @@
-import { defineTweaks, z } from "../../vcl/shared/schema";
+import { defineTweaks, z } from "../../tweakr/shared/schema";
 
 export const tweaks = defineTweaks("HowItWorks", {
   heading: {
