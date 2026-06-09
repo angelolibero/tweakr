@@ -1,4 +1,5 @@
 import { defineTweaks, z } from "../../vcl/shared/schema";
+import { GITHUB_URL, STACKBLITZ_URL } from "../links";
 
 export const tweaks = defineTweaks("Hero", {
   title: {
@@ -15,7 +16,7 @@ export const tweaks = defineTweaks("Hero", {
   },
   paddingY: {
     schema: z.number().min(48).max(160).step(8),
-    value: 104,
+    value: 96,
   },
   showBadge: {
     schema: z.boolean(),
@@ -49,12 +50,22 @@ export function Hero() {
       <div
         className={`mt-10 flex gap-3 flex-wrap ${align === "center" ? "justify-center" : "justify-start"}`}
       >
-        <button className="px-6 py-2.5 text-sm font-semibold bg-primary text-white rounded-lg hover:opacity-90 transition-opacity">
+        <a
+          href={STACKBLITZ_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-block px-6 py-2.5 text-sm font-semibold bg-primary text-white rounded-lg hover:opacity-90 transition-opacity"
+        >
           {ctaLabel} →
-        </button>
-        <button className="px-6 py-2.5 text-sm font-semibold border border-neutral-700 text-neutral-300 rounded-lg hover:border-neutral-500 hover:text-white transition-all">
+        </a>
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-block px-6 py-2.5 text-sm font-semibold border border-neutral-700 text-neutral-300 rounded-lg hover:border-neutral-500 hover:text-white transition-all"
+        >
           View on GitHub
-        </button>
+        </a>
       </div>
     </section>
   );

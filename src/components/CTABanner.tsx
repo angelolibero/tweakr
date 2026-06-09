@@ -1,4 +1,5 @@
 import { defineTweaks, z } from "../../vcl/shared/schema";
+import { GITHUB_URL } from "../links";
 
 export const tweaks = defineTweaks("CTABanner", {
   heading: {
@@ -11,7 +12,7 @@ export const tweaks = defineTweaks("CTABanner", {
   },
   accentColor: {
     schema: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-    value: "#b939ed",
+    value: "#7c3aed",
   },
   buttonLabel: {
     schema: z.string(),
@@ -41,12 +42,15 @@ export function CTABanner() {
       <p className="text-neutral-400 max-w-xl mx-auto text-base leading-relaxed mb-8">
         {body}
       </p>
-      <button
-        className="px-8 py-3 text-sm font-semibold text-white rounded-lg hover:opacity-90 transition-opacity"
+      <a
+        href={GITHUB_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-block px-8 py-3 text-sm font-semibold text-white rounded-lg hover:opacity-90 transition-opacity"
         style={{ backgroundColor: accentColor }}
       >
         {buttonLabel} →
-      </button>
+      </a>
     </section>
   );
 }
