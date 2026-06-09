@@ -1,8 +1,8 @@
 <div align="center">
 
-# Tweakr
+<img src="assets/tweakr-banner.svg" alt="Tweakr — visual tweaks that edit your real code, with no AI in the edit path" width="100%" />
 
-**Visual tweaks that edit your real code — no AI, no tokens, no latency.**
+# Tweakr
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-7c3aed.svg)
 ![AI in the edit path: zero](https://img.shields.io/badge/AI%20in%20the%20edit%20path-zero-06b6d4.svg)
@@ -58,7 +58,7 @@ No AI anywhere on that path. It's a parser, a JSON map, a WebSocket, and a strin
 ## Quickstart
 
 ```bash
-git clone <your-fork-url> tweakr
+git clone https://github.com/angelolibero/tweakr.git
 cd tweakr
 npm install
 npm run dev          # http://localhost:5174

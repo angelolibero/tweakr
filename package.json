@@ -6,6 +6,14 @@
   "description": "Declarative visual tweaking for the AI era — declare editable levers in your React components, edit them from a browser panel, and Tweakr rewrites the exact source byte. Deterministic, instant, zero AI calls.",
   "license": "MIT",
   "author": "Angelo Libero <angeloliberodesigns@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/angelolibero/tweakr.git"
+  },
+  "homepage": "https://github.com/angelolibero/tweakr#readme",
+  "bugs": {
+    "url": "https://github.com/angelolibero/tweakr/issues"
+  },
   "keywords": [
     "tweak",
     "visual-editing",
