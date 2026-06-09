@@ -111,7 +111,7 @@ function ControlRow({ entry }: ControlRowProps) {
     );
   }
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label htmlFor={entry.id}>{label}</Label>
       <ControlDispatch entry={entry} />
     </div>
@@ -182,7 +182,7 @@ function OwnerSection({
         </div>
       </CollapsibleTrigger>
       <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-        <div className="space-y-3.5 px-4 pb-4 pt-0.5">
+        <div className="space-y-4 px-4 pb-4 pt-0.5">
           {group.entries.map((entry) => (
             <ControlRow key={entry.id} entry={entry} />
           ))}

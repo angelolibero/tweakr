@@ -15,7 +15,7 @@ export const tweaks = defineTweaks("Hero", {
   },
   paddingY: {
     schema: z.number().min(48).max(160).step(8),
-    value: 48,
+    value: 88,
   },
   showBadge: {
     schema: z.boolean(),
