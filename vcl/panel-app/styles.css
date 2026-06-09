@@ -2,32 +2,36 @@
 @import "tw-animate-css";
 
 /*
- * Figma-style panel theme — dark, isolated. Lives inside an iframe so it
- * never inherits from the host's @theme. Values are tuned for a dense
- * design-tool feel: low contrast surfaces, sharp typography, blue accent.
+ * Tweakr panel theme — a refined, Apple-inspector dark surface.
+ * Lives inside an iframe so it never inherits the host's @theme.
+ * Design language: SF Pro typography, translucent-white hairlines and
+ * control fills that sit naturally on the dark base, a single vivid
+ * violet accent tied to the Tweakr brand, generous 8px spacing rhythm.
  */
 
 :root {
-  --background: oklch(0.205 0 0);
-  --foreground: oklch(0.92 0 0);
-  --card: oklch(0.235 0 0);
-  --card-foreground: oklch(0.92 0 0);
-  --popover: oklch(0.235 0 0);
-  --popover-foreground: oklch(0.92 0 0);
-  --primary: oklch(0.68 0.18 248);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.27 0 0);
-  --secondary-foreground: oklch(0.92 0 0);
-  --muted: oklch(0.25 0 0);
-  --muted-foreground: oklch(0.62 0 0);
-  --accent: oklch(0.28 0 0);
-  --accent-foreground: oklch(0.92 0 0);
-  --destructive: oklch(0.62 0.22 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.31 0 0);
-  --input: oklch(0.25 0 0);
-  --ring: oklch(0.68 0.18 248);
-  --radius: 0.375rem;
+  --background: oklch(0.205 0.005 286);
+  --foreground: oklch(0.965 0 0);
+  --card: oklch(0.242 0.005 286);
+  --card-foreground: oklch(0.965 0 0);
+  --popover: oklch(0.256 0.006 286);
+  --popover-foreground: oklch(0.965 0 0);
+  --primary: oklch(0.62 0.2 285);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.27 0.005 286);
+  --secondary-foreground: oklch(0.965 0 0);
+  --muted: oklch(0.27 0.005 286);
+  --muted-foreground: oklch(0.705 0.012 286);
+  --accent: oklch(0.31 0.006 286);
+  --accent-foreground: oklch(0.965 0 0);
+  --destructive: oklch(0.62 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  /* Hairlines and control fills are translucent white so they adapt to
+     whatever sits beneath them — the Apple way. */
+  --border: oklch(1 0 0 / 0.1);
+  --input: oklch(1 0 0 / 0.05);
+  --ring: oklch(0.62 0.2 285);
+  --radius: 0.5rem;
 }
 
 @theme inline {
@@ -55,10 +59,11 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans:
-    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    sans-serif;
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono:
-    ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas,
+    "Liberation Mono", monospace;
 }
 
 * {
@@ -76,24 +81,34 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.45;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   margin: 0;
   overflow: hidden;
 }
 
-/* Slim Figma-style scrollbars */
+/* Tabular figures for value readouts feel engineered, not accidental. */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hairline scrollbars that fade in — quiet until you reach for them. */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 4px;
+  background: oklch(1 0 0 / 0.12);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--muted-foreground);
+  background: oklch(1 0 0 / 0.22);
+  background-clip: padding-box;
 }

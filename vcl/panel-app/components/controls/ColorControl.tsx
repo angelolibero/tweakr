@@ -55,17 +55,25 @@ export default function ColorControl({ entry }: { entry: AtomicTweakEntry }) {
         <button
           type="button"
           aria-label={`Edit ${entry.name} color`}
-          className="size-6 rounded border border-input shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          style={{ backgroundColor: swatch }}
-        />
+          className="group flex h-7 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] pl-1.5 pr-2.5 transition-colors hover:bg-white/[0.06] hover:border-white/15 focus-visible:outline-none focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/25"
+        >
+          <span
+            className="size-4 rounded-[5px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.25),0_1px_1px_rgba(0,0,0,0.2)]"
+            style={{ backgroundColor: swatch }}
+          />
+          <span className="font-mono text-[11px] uppercase tabular-nums text-muted-foreground transition-colors group-hover:text-foreground">
+            {current}
+          </span>
+        </button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-2">
-        <div className="flex flex-col gap-2">
+      <PopoverContent className="w-auto rounded-xl border-white/10 p-2.5">
+        <div className="flex flex-col gap-2.5">
           <HexColorPicker color={swatch} onChange={onPickerChange} />
           <Input
             type="text"
             value={hexDraft}
             spellCheck={false}
+            className="font-mono uppercase"
             onChange={(e) => onHexInput(e.target.value)}
           />
         </div>

@@ -1,8 +1,10 @@
-// Host-side inspect runtime: hover -> cyan frame + label, click -> onPick(owner).
+// Host-side inspect runtime: hover -> accent frame + label, click -> onPick(owner).
 // Pure DOM, inline styles only. No React, no Tailwind.
 // Tracks elements with `data-vcl-owner` attribute (injected by Slot E1).
 
-const CYAN = 'oklch(0.78 0.16 215)';
+// Brand violet — matches the panel's --primary so inspect feels part of Tweakr.
+const ACCENT = 'oklch(0.62 0.2 285)';
+const ACCENT_INK = 'oklch(0.99 0 0)';
 const Z = '2147483646';
 const SELECTOR = '[data-vcl-owner]';
 const PANEL_ROOT_ID = 'vcl-host-root';
@@ -100,16 +102,19 @@ export function startInspect(opts: { onPick: (owner: string) => void }): void {
   frame.setAttribute('data-vcl-inspect', 'frame');
   frame.style.cssText =
     `position:fixed;left:0;top:0;width:0;height:0;` +
-    `border:1.5px solid ${CYAN};box-sizing:border-box;` +
-    `pointer-events:auto;z-index:${Z};display:none;background:transparent;`;
+    `border:1.5px solid ${ACCENT};box-sizing:border-box;` +
+    `box-shadow:0 0 0 1px rgba(124,58,237,.18),0 4px 16px -4px rgba(124,58,237,.35);` +
+    `border-radius:2px;` +
+    `pointer-events:auto;z-index:${Z};display:none;background:rgba(124,58,237,.06);`;
 
   const label = document.createElement('div');
   label.setAttribute('data-vcl-inspect', 'label');
   label.style.cssText =
-    `position:fixed;left:0;top:0;background:${CYAN};color:oklch(0.12 0 0);` +
-    `font:600 10px/1 ui-sans-serif,system-ui;padding:2px 6px;` +
-    `border-radius:3px 3px 3px 0;white-space:nowrap;` +
-    `box-shadow:0 1px 2px rgba(0,0,0,.18);pointer-events:none;` +
+    `position:fixed;left:0;top:0;background:${ACCENT};color:${ACCENT_INK};` +
+    `font:600 10px/1 -apple-system,BlinkMacSystemFont,ui-sans-serif,system-ui;` +
+    `padding:3px 7px;letter-spacing:-0.01em;` +
+    `border-radius:4px 4px 4px 0;white-space:nowrap;` +
+    `box-shadow:0 2px 6px -1px rgba(0,0,0,.3);pointer-events:none;` +
     `z-index:${Z};display:none;`;
 
   document.body.appendChild(frame);
@@ -177,9 +182,10 @@ export function locate(owner: string): void {
   flash.style.cssText =
     `position:fixed;left:${r.left}px;top:${r.top}px;` +
     `width:${r.width}px;height:${r.height}px;` +
-    `border:2px solid ${CYAN};box-sizing:border-box;` +
-    `pointer-events:none;z-index:${Z};background:transparent;` +
-    `opacity:1;transition:opacity 800ms ease-out;`;
+    `border:2px solid ${ACCENT};border-radius:3px;box-sizing:border-box;` +
+    `box-shadow:0 0 0 1px rgba(124,58,237,.2),0 0 24px -2px rgba(124,58,237,.5);` +
+    `pointer-events:none;z-index:${Z};background:rgba(124,58,237,.07);` +
+    `opacity:1;transition:opacity 1100ms ease-out;`;
   document.body.appendChild(flash);
   flashEl = flash;
 
