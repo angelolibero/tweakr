@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # The promise, enforced: fail the build if any AI SDK or outbound HTTP
+      # call sneaks into the engine under vcl/.
+      - name: No-AI guard
+        run: npm run check:no-ai
+      - name: Typecheck + build
+        run: npm run build

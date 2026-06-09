@@ -1,12 +1,29 @@
 {
   "name": "tweakr",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
+  "description": "Declarative visual tweaking for the AI era — declare editable levers in your React components, edit them from a browser panel, and Tweakr rewrites the exact source byte. Deterministic, instant, zero AI calls.",
+  "license": "MIT",
+  "author": "Angelo Libero <angeloliberodesigns@gmail.com>",
+  "keywords": [
+    "tweak",
+    "visual-editing",
+    "design-tools",
+    "devtools",
+    "vite-plugin",
+    "react",
+    "tailwindcss",
+    "zod",
+    "no-ai",
+    "hmr"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:no-ai": "node scripts/check-no-ai.mjs",
+    "verify": "node scripts/verify-loop.mjs"
   },
   "dependencies": {
     "@radix-ui/react-collapsible": "^1.1.12",

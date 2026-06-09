@@ -48,6 +48,16 @@ export function createBridge(server: ViteDevServer): Bridge {
       return;
     }
     if (pathname !== WS_PATH) return;
+    // Dev-only safety: the bridge rewrites source files on disk, so we only
+    // accept upgrades from the page this very server serves (same-origin) or
+    // from a local origin. Browsers always send an Origin header, so a
+    // cross-origin page that scanned for the dev server is rejected here.
+    // Non-browser clients (e.g. the verify script) send no Origin and pass.
+    const origin = req.headers.origin;
+    if (origin && !isAllowedOrigin(origin, req.headers.host)) {
+      socket.destroy();
+      return;
+    }
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit('connection', ws, req);
     });
@@ -146,6 +156,25 @@ function sendTo(ws: WebSocket, msg: ServerMessage): void {
   } catch {
     // ignore send failures; connection lifecycle handles cleanup
   }
+}
+
+function isAllowedOrigin(origin: string, host: string | undefined): boolean {
+  let originHost: string;
+  try {
+    originHost = new URL(origin).host;
+  } catch {
+    return false;
+  }
+  // Same-origin: the Origin host matches the server's Host header. Covers
+  // localhost AND a `--host` LAN address, without weakening the guard.
+  if (host && originHost === host) return true;
+  const hostname = originHost.replace(/:\d+$/, '');
+  return (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '[::1]' ||
+    hostname === '::1'
+  );
 }
 
 function validateEdit(value: unknown): EditMessage | null {

@@ -1,6 +1,7 @@
-// Integration test for Step 0: simulates a panel edit via the WebSocket bridge
-// and asserts the source file changed at the recorded range only.
-// Run AFTER `vite` is up on http://localhost:5174.
+// Integration test: simulate panel edits over the WebSocket bridge and assert
+// each one rewrote the recorded source range — and nothing else. Proves the
+// declarative tweak loop end to end, with zero AI in the path.
+// Run AFTER `npm run dev` is up on http://localhost:5174.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,16 +24,24 @@ function snapshotFile(p) {
 
 async function waitForBroadcast(ws, predicate, timeoutMs = 4000) {
   return new Promise((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('timeout waiting for broadcast')), timeoutMs);
-    ws.on('message', (data) => {
+    const onMessage = (data) => {
       try {
         const msg = JSON.parse(String(data));
         if (msg.type === 'tweakMap' && predicate(msg.map)) {
-          clearTimeout(t);
+          cleanup();
           resolve(msg.map);
         }
       } catch {}
-    });
+    };
+    const cleanup = () => {
+      clearTimeout(t);
+      ws.off('message', onMessage);
+    };
+    const t = setTimeout(() => {
+      cleanup();
+      reject(new Error('timeout waiting for broadcast'));
+    }, timeoutMs);
+    ws.on('message', onMessage);
   });
 }
 
@@ -40,7 +49,7 @@ function edit(ws, id, newValue) {
   ws.send(JSON.stringify({ type: 'edit', id, newValue }));
 }
 
-async function runCase(ws, id, newValue, expectedSnippet) {
+async function runCase(ws, id, newValue, expected) {
   const before = loadMap();
   const entry = before.entries.find((e) => e.id === id);
   if (!entry) throw new Error(`no entry ${id}`);
@@ -59,8 +68,11 @@ async function runCase(ws, id, newValue, expectedSnippet) {
   // (we don't compare ranges across the diff because re-extract refreshes them)
   const e1 = after.entries.find((x) => x.id === id);
   const sliced = sliceRange(src1, e1.valueRange);
-  if (!sliced.includes(String(expectedSnippet))) {
-    throw new Error(`[${id}] expected slice to contain ${expectedSnippet}, got ${sliced}`);
+  // Compare the unquoted inner value, so the check is agnostic to quote style
+  // (components use double quotes; CSS tokens have none).
+  const inner = sliced.replace(/^(['"])([\s\S]*)\1$/, '$2');
+  if (inner !== String(expected)) {
+    throw new Error(`[${id}] expected slice ${JSON.stringify(String(expected))}, got ${JSON.stringify(sliced)}`);
   }
   console.log(`OK  ${id}  →  ${sliced}`);
   return { entry, src0 };
@@ -89,18 +101,20 @@ async function main() {
   const backup = Object.fromEntries(files.map((f) => [f, snapshotFile(f)]));
 
   try {
-    await runCase(ws, 'component:TestCard:variant', 'outline', `'outline'`);
-    await runCase(ws, 'component:TestCard:verticalSpacing', 32, '32');
-    await runCase(ws, 'component:TestCard:accentColor', '#ef4444', `'#ef4444'`);
-    await runCase(ws, 'component:TestCard:title', 'Hello world', `'Hello world'`);
-    await runCase(ws, 'token:colors.primary', '#10b981', `'#10b981'`);
+    // One edit per kind across the live demo components.
+    await runCase(ws, 'component:Hero:align', 'left', 'left');              // enum
+    await runCase(ws, 'component:Hero:paddingY', 120, 120);                 // number
+    await runCase(ws, 'component:HowItWorks:accentColor', '#ef4444', '#ef4444'); // color
+    await runCase(ws, 'component:Hero:title', 'Hello world', 'Hello world');     // string
+    await runCase(ws, 'component:Hero:showBadge', false, false);            // boolean
+    await runCase(ws, 'token:colors.primary', '#10b981', '#10b981');        // token
 
     // Range stability — 10 consecutive numeric edits cycle correctly
     for (let i = 0; i < 10; i++) {
-      const val = 4 * (i % 8);
-      await runCase(ws, 'component:TestCard:verticalSpacing', val, String(val));
+      const val = 48 + 8 * (i % 8);
+      await runCase(ws, 'component:Hero:paddingY', val, val);
     }
-    console.log('\nAll 5 kinds + 10-edit stability — PASS');
+    console.log('\nAll kinds (enum/number/color/string/boolean/token) + 10-edit stability — PASS');
   } finally {
     // Restore all touched files via direct write, then trigger one more extract
     for (const [f, content] of Object.entries(backup)) {

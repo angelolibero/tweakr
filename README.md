@@ -1,144 +1,228 @@
-# visual-control-starter
+<div align="center">
 
-A pre-wired React + Vite + Tailwind v4 starter that proves the **declarative tweak loop** of the Visual Control Layer: a component declares its editable surface inline (Zod-typed `defineTweaks`), a runtime panel renders one control per declared tweak, and each edit travels over a WebSocket to a dev-server middleware that surgically rewrites the exact byte range of the `value:` literal in source. HMR reflects it instantly. There is **no AI anywhere in the tool** — every edit is a deterministic range replace. Generative work (creating components, adding new tweaks) is the job of *your* agent, run separately on your own subscription.
+# Tweakr
 
-See `../VISUAL_CONTROL_PLAN.md` for the broader vision and `../STEP_0.md` for the validation brief.
+**Visual tweaks that edit your real code — no AI, no tokens, no latency.**
 
-## Run
+![License: MIT](https://img.shields.io/badge/License-MIT-7c3aed.svg)
+![AI in the edit path: zero](https://img.shields.io/badge/AI%20in%20the%20edit%20path-zero-06b6d4.svg)
+![React](https://img.shields.io/badge/React-18-444.svg)
+![Vite](https://img.shields.io/badge/Vite-5-444.svg)
+![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-444.svg)
+
+</div>
+
+> [!NOTE]
+> **The pitch in one breath:** your AI agent generates the UI. Tweakr lets you fine‑tune it from the browser — sliders, color pickers, toggles — and each edit **rewrites the exact byte of your source file**, deterministically. No model call. No tokens burned. No waiting.
+
+<!-- TODO: drop a 10–15s screen recording here: open panel → drag a slider → source file + page update live.
+     A GIF or an MP4 (GitHub renders both). This single asset does 90% of the explaining. -->
+<div align="center">
+  <em>▶︎ demo GIF goes here — open the panel, drag a control, watch the source file change live</em>
+</div>
+
+---
+
+## Why this exists
+
+We now generate whole interfaces with AI in seconds. The bottleneck moved: it's not *building* the UI anymore, it's the **last 10%** — nudge this padding, darken that accent, swap a label, try three radii.
+
+The current answer is to ask an AI to do it. Some visual editors even apply your *manual* drags by sending them through a model. That means **tokens spent, latency paid, and a non‑deterministic round‑trip — to move a button 4px.** For a thousand tiny tweaks a day, that's absurd.
+
+Tweakr takes the opposite stance:
+
+> **Generation is the AI's job. Fine‑tuning shouldn't be.**
+
+A tweak is a known, declared lever with a known location in your source. Changing it is not a reasoning problem — it's a **byte‑range replacement**. So Tweakr does exactly that, instantly and for free, and leaves the generative work to your agent (run on *your* subscription, outside this tool).
+
+The constraint is the feature: **only what you declare is editable.** No free‑for‑all canvas, no drift, no surprise diffs.
+
+---
+
+## How it works (the whole loop in 5 steps)
+
+```
+1. DECLARE   you add `defineTweaks(...)` to a component (Zod-typed levers)
+2. EXTRACT   a Vite plugin parses the AST and records the exact byte range
+             of every `value:` literal → tweak-map.json
+3. EDIT      the browser panel renders one control per lever; you change one
+4. REWRITE   the edit travels over a local WebSocket to a dev-server bridge,
+             which splices the new value into that exact range — nothing else
+5. HMR       Vite reloads; the change is on screen and in your file
+```
+
+No AI anywhere on that path. It's a parser, a JSON map, a WebSocket, and a string splice. You can read the entire engine in an afternoon (~1,200 lines under [`vcl/`](vcl/)).
+
+---
+
+## Quickstart
 
 ```bash
+git clone <your-fork-url> tweakr
+cd tweakr
 npm install
-npm run dev
+npm run dev          # http://localhost:5174
 ```
 
-Vite usually opens on `http://localhost:5174` (the verify script assumes that port). Open the URL Vite prints.
+Open the page, click the **Tweakr** pill (bottom‑right), and start dragging controls. The demo landing page **is built with Tweakr**, so everything you see — the hero, the feature grid, the colors — is live‑editable, and your edits land in `src/` as you make them.
 
-## What you see
+---
 
-- **Hero** — title / subtitle / alignment / vertical padding / badge toggle
-- **Button** — label / variant / size / corner radius
-- **FeatureGrid** — heading / columns / gap / icons toggle
-- **PricingCard** ×3 — title / price / highlight / accent color / vertical padding
-- **TestCard** — original Step 0 fixture: enum / number / color / string / number
-- A token swatch using `bg-primary`
-- A floating **VCL** button bottom-right — opens the control panel
+## The demo is meta
 
-The panel renders **only declared tweaks** (28 of them across the fixture, plus 5 design tokens). Changing a control rewrites the exact literal in the source file and HMR re-renders.
+The landing you see on `npm run dev` isn't a throwaway fixture — it's a real page (`Hero`, `FeatureGrid`, `HowItWorks`, `CTABanner`) that declares its own tweaks. Open the panel and you'll find:
 
-## Project layout
+- **Components tab** — every declared lever, grouped by component, in the same order they appear on the page.
+- **Tokens tab** — the Tailwind `@theme` design tokens (colors as color‑wells, spacing/radius/text as sliders).
 
-```
-src/                     the app (one page, five components)
-  index.css              Tailwind v4 entry; @theme { --color-* } is the token source
-  App.tsx                renders the fixture
-  components/            each component declares its tweaks inline
-vcl/
-  shared/                TweakMap, TweakEntry types + defineTweaks() helper
-  build/                 Vite plugin + Babel-based component extractor + CSS @theme extractor
-  bridge/                WebSocket dev middleware + surgical source writer
-  panel/                 injected floating button + control panel UI
-tweak-map.json           generated; one entry per declared tweak (gitignored intent)
-scripts/verify-loop.mjs  integration test against the live dev server
-```
+Tweak the hero title, drag the padding, recolor an accent — then look at the matching file in `src/components/`. The literal changed. That's the whole idea.
 
-## How to add a tweak by hand (component)
+---
 
-Declare an inline schema at the top of any `src/components/*.tsx` file:
+## Declaring a tweak
+
+### On a component
+
+Add an inline schema at the top of any `src/components/*.tsx` file. Each entry is exactly `{ schema, value }`:
 
 ```tsx
 import { defineTweaks, z } from '../../vcl/shared/schema';
 
-export const tweaks = defineTweaks('MyComponent', {
-  // enum
-  variant: { schema: z.enum(['default', 'outline']), value: 'default' },
-  // number with bounded slider
-  paddingY: { schema: z.number().min(0).max(64).step(4), value: 16 },
-  // free-form string
-  title: { schema: z.string(), value: 'Hello' },
-  // color (string + 6-char hex regex)
-  accent: { schema: z.string().regex(/^#[0-9a-fA-F]{6}$/), value: '#3b82f6' },
-  // boolean toggle
-  showBadge: { schema: z.boolean(), value: true },
+export const tweaks = defineTweaks('Hero', {
+  title:     { schema: z.string(),                              value: 'Tweakr' },
+  align:     { schema: z.enum(['left', 'center']),              value: 'center' },
+  paddingY:  { schema: z.number().min(48).max(160).step(8),     value: 96 },
+  accent:    { schema: z.string().regex(/^#[0-9a-fA-F]{6}$/),   value: '#7c3aed' },
+  showBadge: { schema: z.boolean(),                             value: true },
 });
 
-export function MyComponent() {
-  const { variant, paddingY, title, accent, showBadge } = tweaks.values;
-  return <div style={{ padding: paddingY, color: accent }}>{title}</div>;
+export function Hero() {
+  const { title, align, paddingY, accent, showBadge } = tweaks.values;
+  return (
+    <section style={{ paddingTop: paddingY, color: accent }}>
+      {showBadge && <span>new</span>}
+      <h1>{title}</h1>
+    </section>
+  );
 }
 ```
 
-Save the file. The extractor picks it up on the next file-watch tick; the panel re-renders with the new controls. No restart.
+Save. The plugin re‑extracts on the next file‑watch tick and the panel updates — no restart, no registration step.
 
-### Zod cheat-sheet — what each schema maps to in the panel
+The `value:` literal is the single source of truth: its exact source location is what gets rewritten. So `value` must be a **plain literal** — a string, number, or boolean — never an expression, template, or reference.
 
-| Zod                                            | Panel control            | Meta extracted          |
-| ---------------------------------------------- | ------------------------ | ----------------------- |
-| `z.enum(['a', 'b'])`                           | `<select>`               | `options`               |
-| `z.number().min(0).max(64).step(4)`            | `<input type="range">`   | `min`, `max`, `step`    |
-| `z.string()`                                   | `<input type="text">`    | —                       |
-| `z.string().regex(/^#[0-9a-fA-F]{6}$/)`        | `<input type="color">`   | — (regex marks it color)|
-| `z.boolean()`                                  | `<input type="checkbox">`| —                       |
+**The five core kinds:**
 
-Six more kinds are available via the **`zT.*` helper namespace** (preferred for anything beyond the 5 core):
+| Zod                                     | Panel control       |
+| --------------------------------------- | ------------------- |
+| `z.enum(['a', 'b'])`                    | select              |
+| `z.number().min(0).max(64).step(4)`     | slider              |
+| `z.string()`                            | text field          |
+| `z.string().regex(/^#[0-9a-fA-F]{6}$/)` | color well          |
+| `z.boolean()`                           | toggle              |
 
-```tsx
-import { defineTweaks, zT } from '../../vcl/shared/schema';
+Six more kinds (`textarea`, `percentage`, `alignment`, `fontWeight`, `easing`, `dimension`) are available via the `zT.*` helper namespace. See [`CLAUDE.md`](CLAUDE.md) for the full table.
 
-export const tweaks = defineTweaks('Showcase', {
-  description: { schema: zT.textarea({ maxLength: 500 }), value: '...' },
-  opacity:     { schema: zT.percentage(),                value: 100 },
-  textAlign:   { schema: zT.alignment('horizontal'),     value: 'left' },
-  weight:      { schema: zT.fontWeight(),                value: '600' },
-  curve:       { schema: zT.easing(),                    value: 'ease-in-out' },
-  paddingX:    { schema: zT.dimension({ min: 0, max: 96, step: 4, unit: 'px' }), value: 24 },
-});
-```
+### On a design token
 
-`zT.*` helpers render: `textarea` → `<textarea>`; `percentage` → range slider with `%` readout; `alignment` / `fontWeight` / `easing` → `<select>` with pre-populated options; `dimension` (component-level) → range slider with the unit shown next to the readout (source literal is the number only). See `CLAUDE.md` and `.claude/skills/add-tweak/SKILL.md` for the full table.
-
-Rules:
-- One `defineTweaks('Name', { ... })` per component file, exported as `tweaks`.
-- `value` is the **current value** literal — that exact source location is what the bridge rewrites.
-- Comments inside `defineTweaks(...)` are fine (line `//`, block `/* */`, JSDoc `/** */`) — the extractor uses Babel's AST `loc`, so it locates the literal by node, not by string-matching.
-
-## How to add a Tailwind token tweak
-
-Tokens live in `src/index.css` inside `@theme { ... }` (Tailwind v4 convention). Drop a new line:
+Tokens live in `src/index.css` inside Tailwind v4's `@theme` block. Add one line:
 
 ```css
 @theme {
-  --color-primary: #ff00ff;
-  --color-brand: #7c3aed; /* <- new token, autoscanned */
+  --color-brand: #7c3aed;   /* → color well in the Tokens tab */
+  --spacing-gutter: 24px;   /* → slider */
 }
 ```
 
-The extractor (`vcl/build/extractTokens.ts`) scans `@theme { ... }` and emits two kinds of tokens automatically:
+`--color-*` becomes a color, and `--text-* / --spacing-* / --radius-*` become dimension sliders. No other wiring.
 
-- `--color-<name>: #rrggbb;` → `kind: 'color'` (rendered as a color picker)
-- `--text-<name>: <n>rem|px|em|%`, `--spacing-<name>: ...`, `--radius-<name>: ...` → `kind: 'dimension'` (rendered as a number slider with the unit shown next to the readout). Per-prefix slider defaults: text 0–64 step 0.125, spacing 0–96 step 1, radius 0–48 step 1.
+---
 
-No registration step in either case — drop a line and save.
+## No AI — and it's enforced, not just promised
 
-## Verification script
-
-With `npm run dev` running on port 5174, in a second shell:
+The claim "no AI in the tool" is easy to make and hard to trust. So it's a checked invariant:
 
 ```bash
-node scripts/verify-loop.mjs
+npm run check:no-ai
 ```
 
-The script connects to the live WebSocket, drives the panel protocol, edits each of the five tweak kinds once, then runs ten consecutive numeric edits on the same tweak to prove range stability under re-extraction. It restores all touched files at the end.
+[`scripts/check-no-ai.mjs`](scripts/check-no-ai.mjs) scans the engine (`vcl/`) for model SDKs and outbound HTTP clients and **fails** if any appear. It runs in CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) on every push and PR — so a change that smuggles a `fetch()` to some model API turns the build red. The only network call in the whole engine is a WebSocket to your own dev server on `localhost`.
 
-## What this is NOT
+### Prove the loop end‑to‑end
 
-- **Not a generic visual editor.** Only declared tweaks are editable. The constraint is the feature.
-- **No AI in the loop.** No model SDKs, no network calls to AI providers, no prompt building under `vcl/`. Heavy/generative work is for your agent on your own subscription.
-- **Not a published package.** This is the Step 0 starter we control to validate the loop. Extracting `vcl/` into its own package is a Step 5 concern.
-- **No call-site editing.** Values live in `defineTweaks`, not in JSX props (`<Card variant="..." />`). Multi-instance / call-site is deferred.
-- **No Tailwind-via-className editing** (e.g. rewriting `p-4` inside a `className=""`). Tokens are edited via the `@theme` block only.
+With `npm run dev` running, in a second shell:
 
-## Known limits
+```bash
+npm run verify
+```
 
-- **Race window during external writes.** The writer reads the source, splices the new value into the recorded range, and writes back. If an external process mutates the same file between read and write, the change is lost or corrupted. In practice this doesn't happen during normal use — Prettier's format-on-save fires on the user's save, not on the bridge's write — but it is a real window.
-- **Component-level `dimension` declarations.** The `dimension` kind currently exists only for theme tokens (units come from the CSS value). Declaring it inside a component `defineTweaks(...)` via Zod would need a helper API (e.g. `zT.dimension({ unit: 'px' })`); that's a Step-2 concern.
-- **Agent skill for adding tweaks.** Codified at [`.claude/skills/add-tweak/SKILL.md`](.claude/skills/add-tweak/SKILL.md) — auto-loadable by a Claude Code session for one-prompt tweak additions following the convention.
+[`scripts/verify-loop.mjs`](scripts/verify-loop.mjs) drives the real WebSocket protocol: it edits one tweak of every kind (enum, number, color, string, boolean, token), then fires ten consecutive numeric edits on the same field to prove byte‑range stability across re‑extraction — and restores every touched file at the end.
+
+---
+
+## Teach your AI agent to add tweaks while it builds UI
+
+The point isn't to add levers by hand — it's to have your coding agent declare them *as it generates components*. This repo ships a Claude Code skill that encodes the exact convention:
+
+[`.claude/skills/add-tweak/SKILL.md`](.claude/skills/add-tweak/SKILL.md)
+
+A fresh Claude Code session auto‑loads it on prompts like *"add a tweak for the hero padding"* or *"make the accent color editable"*, and produces a correct `defineTweaks` entry without reading the codebase. The workflow that follows:
+
+> **You:** "Build me a pricing section, and make the price, the highlight color, and the CTA label tweakable."
+> **Agent:** generates the component *and* the `defineTweaks` block.
+> **You:** open the panel and fine‑tune — instantly, with zero further AI.
+
+That's the loop Tweakr is built for: **AI generates, a deterministic tool refines.**
+
+---
+
+## What it is — and isn't
+
+**Is:**
+- A starter you clone to build a Tweakr‑powered app, plus the reusable engine in [`vcl/`](vcl/).
+- A constrained, declarative control surface: only declared levers are editable.
+
+**Isn't:**
+- ❌ A generic drag‑anywhere visual editor. The constraint is the point.
+- ❌ An AI tool. No model SDKs, no prompts, no tokens — enforced in CI.
+- ❌ A className editor. You can't rewrite `p-4` inside a `className`; tokens are edited via `@theme`.
+- ❌ Multi‑instance (yet). Each component is used once; per‑instance values are future work.
+
+---
+
+## Project layout
+
+```
+src/                      the demo app — a meta landing built with Tweakr
+  index.css               Tailwind v4 entry; @theme { --color-* } is the token source
+  components/             Hero · FeatureGrid · HowItWorks · CTABanner (each declares tweaks)
+  examples/               extra component samples (not extracted)
+vcl/                      the engine (the "Visual Control Layer")
+  shared/                 defineTweaks() helper + TweakMap / TweakEntry types
+  build/                  Vite plugin · Babel AST extractor · CSS @theme extractor
+  bridge/                 WebSocket dev middleware + surgical source writer
+  panel/                  injected floating trigger + host-side inspect overlay
+  panel-app/              the control panel UI (isolated in an iframe)
+scripts/
+  verify-loop.mjs         end-to-end integration test against the live dev server
+  check-no-ai.mjs         CI guard: fails if any AI SDK / outbound HTTP enters vcl/
+```
+
+---
+
+## Honest limitations
+
+- **Dev‑only by design.** The bridge rewrites source files and is meant for one developer on `localhost`. It rejects cross‑origin WebSocket upgrades, but you should never expose a dev server to an untrusted network.
+- **Bounded schema parsing.** The extractor understands a deliberate subset of Zod (the kinds above). Anything outside it is rejected with a clear `file:line:col` — by design, not by accident.
+- **Read‑then‑write race window.** If an external process mutates the same file between the bridge's read and write, an edit can be lost. In normal use (format‑on‑save fires on *your* save, not the bridge's) this doesn't happen.
+- **No undo (yet).** Edits write straight to source; use git as your undo for now.
+
+---
+
+## License
+
+MIT © Angelo Libero — see [LICENSE](LICENSE).
+
+<div align="center">
+<sub>Built to show a different way to do UI tweaking in the AI era: let the model generate, and keep the fine‑tuning deterministic.</sub>
+</div>

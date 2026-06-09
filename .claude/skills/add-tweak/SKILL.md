@@ -1,11 +1,11 @@
 ---
 name: add-tweak
-description: Add a declared tweak (Visual Control Layer) to a React component or to the Tailwind theme. Trigger when the user asks to add a tweak, expose a knob, make something tweakable, declare a control on a component, or add a design token in a Visual Control Layer starter project.
+description: Add a declared Tweakr tweak to a React component or to the Tailwind theme. Trigger when the user asks to add a tweak, expose a knob, make something tweakable, declare a control on a component, or add a design token in a Tweakr (Visual Control Layer) project.
 ---
 
 # add-tweak
 
-Encodes the Visual Control Layer (VCL) "add a tweak" convention so a fresh Claude Code session can do it correctly without consulting the codebase.
+Encodes the Tweakr "add a tweak" convention (the Visual Control Layer engine under `vcl/`) so a fresh Claude Code session can do it correctly without consulting the codebase.
 
 ## 1. When to invoke
 

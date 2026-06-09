@@ -11,7 +11,7 @@ export const tweaks = defineTweaks("CTABanner", {
   },
   accentColor: {
     schema: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-    value: "#b339ed",
+    value: "#b939ed",
   },
   buttonLabel: {
     schema: z.string(),
@@ -19,7 +19,7 @@ export const tweaks = defineTweaks("CTABanner", {
   },
   paddingY: {
     schema: z.number().min(48).max(128).step(8),
-    value: 112,
+    value: 80,
   },
 });
 

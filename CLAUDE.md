@@ -1,6 +1,8 @@
-# Visual Control Layer — agent conventions
+# Tweakr — agent conventions
 
 Authoritative reference for any AI agent (Claude Code, Codex) touching this repo. Short, exact, copy-paste-runnable.
+
+**Tweakr** is the product; the **Visual Control Layer (VCL)** is the engine that powers it, living under `vcl/`. The API surface (`defineTweaks`, the `vcl/` folder) keeps the VCL name.
 
 ## What this project is
 
