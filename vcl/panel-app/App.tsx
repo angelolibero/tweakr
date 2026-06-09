@@ -292,7 +292,7 @@ export function App() {
       <div className="flex h-full flex-col bg-background text-foreground">
         <header className="flex h-12 shrink-0 items-center justify-between border-b border-border/70 bg-card px-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-[22px] place-items-center rounded-[7px] bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.25)]">
+            <span className="grid size-[22px] place-items-center rounded-[7px] bg-gradient-to-br from-cyan-400 to-sky-600 text-white shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.25)]">
               <SlidersHorizontal className="size-3" strokeWidth={2.4} />
             </span>
             <span className="text-[13.5px] font-semibold tracking-[-0.01em]">Tweakr</span>

@@ -2,9 +2,9 @@
 // Pure DOM, inline styles only. No React, no Tailwind.
 // Tracks elements with `data-vcl-owner` attribute (injected by Slot E1).
 
-// Brand violet — matches the panel's --primary so inspect feels part of Tweakr.
-const ACCENT = 'oklch(0.62 0.2 285)';
-const ACCENT_INK = 'oklch(0.99 0 0)';
+// Cyan — matches the panel's --primary so inspect feels part of Tweakr.
+const ACCENT = 'oklch(0.73 0.14 208)';
+const ACCENT_INK = 'oklch(0.2 0 0)';
 const Z = '2147483646';
 const SELECTOR = '[data-vcl-owner]';
 const PANEL_ROOT_ID = 'vcl-host-root';
@@ -103,9 +103,9 @@ export function startInspect(opts: { onPick: (owner: string) => void }): void {
   frame.style.cssText =
     `position:fixed;left:0;top:0;width:0;height:0;` +
     `border:1.5px solid ${ACCENT};box-sizing:border-box;` +
-    `box-shadow:0 0 0 1px rgba(124,58,237,.18),0 4px 16px -4px rgba(124,58,237,.35);` +
+    `box-shadow:0 0 0 1px rgba(6,182,212,.18),0 4px 16px -4px rgba(6,182,212,.35);` +
     `border-radius:2px;` +
-    `pointer-events:auto;z-index:${Z};display:none;background:rgba(124,58,237,.06);`;
+    `pointer-events:auto;z-index:${Z};display:none;background:rgba(6,182,212,.06);`;
 
   const label = document.createElement('div');
   label.setAttribute('data-vcl-inspect', 'label');
@@ -183,8 +183,8 @@ export function locate(owner: string): void {
     `position:fixed;left:${r.left}px;top:${r.top}px;` +
     `width:${r.width}px;height:${r.height}px;` +
     `border:2px solid ${ACCENT};border-radius:3px;box-sizing:border-box;` +
-    `box-shadow:0 0 0 1px rgba(124,58,237,.2),0 0 24px -2px rgba(124,58,237,.5);` +
-    `pointer-events:none;z-index:${Z};background:rgba(124,58,237,.07);` +
+    `box-shadow:0 0 0 1px rgba(6,182,212,.2),0 0 24px -2px rgba(6,182,212,.5);` +
+    `pointer-events:none;z-index:${Z};background:rgba(6,182,212,.07);` +
     `opacity:1;transition:opacity 1100ms ease-out;`;
   document.body.appendChild(flash);
   flashEl = flash;

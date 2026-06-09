@@ -67,7 +67,7 @@ const HOST_CSS = `
 #${ROOT_ID} .vcl-trigger svg {
   width: 15px;
   height: 15px;
-  stroke: #a78bfa;
+  stroke: #22d3ee;
   transition: stroke 0.18s ease;
 }
 #${ROOT_ID} .vcl-trigger:hover {
@@ -82,14 +82,14 @@ const HOST_CSS = `
   transform: translateY(0) scale(0.97);
 }
 #${ROOT_ID} .vcl-trigger[aria-pressed="true"] {
-  border-color: rgba(139, 92, 246, 0.55);
+  border-color: rgba(34, 211, 238, 0.55);
   box-shadow:
     0 8px 24px -6px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(139, 92, 246, 0.25),
-    0 0 20px -2px rgba(139, 92, 246, 0.45);
+    0 0 0 1px rgba(34, 211, 238, 0.25),
+    0 0 20px -2px rgba(34, 211, 238, 0.45);
 }
 #${ROOT_ID} .vcl-trigger[aria-pressed="true"] svg {
-  stroke: #c4b5fd;
+  stroke: #67e8f9;
 }
 #${ROOT_ID} .vcl-panel {
   position: fixed;

@@ -16,7 +16,7 @@
   --card-foreground: oklch(0.965 0 0);
   --popover: oklch(0.256 0.006 286);
   --popover-foreground: oklch(0.965 0 0);
-  --primary: oklch(0.62 0.2 285);
+  --primary: oklch(0.73 0.14 208);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.27 0.005 286);
   --secondary-foreground: oklch(0.965 0 0);
@@ -30,7 +30,7 @@
      whatever sits beneath them — the Apple way. */
   --border: oklch(1 0 0 / 0.1);
   --input: oklch(1 0 0 / 0.05);
-  --ring: oklch(0.62 0.2 285);
+  --ring: oklch(0.73 0.14 208);
   --radius: 0.5rem;
 }
 
