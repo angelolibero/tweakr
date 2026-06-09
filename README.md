@@ -4,6 +4,7 @@
 
 # Tweakr
 
+[![CI](https://github.com/angelolibero/tweakr/actions/workflows/ci.yml/badge.svg)](https://github.com/angelolibero/tweakr/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-7c3aed.svg)
 ![AI in the edit path: zero](https://img.shields.io/badge/AI%20in%20the%20edit%20path-zero-06b6d4.svg)
 ![React](https://img.shields.io/badge/React-18-444.svg)
