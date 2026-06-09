@@ -11,9 +11,9 @@
 ![Vite](https://img.shields.io/badge/Vite-5-444.svg)
 ![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-444.svg)
 
-### [▶ Try it live](https://stackblitz.com/github/angelolibero/tweakr) &nbsp;·&nbsp; [Deploy your own ▲](https://vercel.com/new/clone?repository-url=https://github.com/angelolibero/tweakr)
+### 🌐 [Live site](https://tweakr-inky.vercel.app) &nbsp;·&nbsp; [▶ Try the tool live](https://stackblitz.com/github/angelolibero/tweakr) &nbsp;·&nbsp; [Deploy your own ▲](https://vercel.com/new/clone?repository-url=https://github.com/angelolibero/tweakr)
 
-<sub>"Try it live" boots the <b>real</b> tool in an in-browser dev environment (StackBlitz) — drag a control, watch the source change. Edits are ephemeral and never touch this repo.</sub>
+<sub><b>Live site</b> is the landing (static — Tweakr is dev-only). <b>Try the tool live</b> boots the <b>real</b> tool in an in-browser dev environment (StackBlitz) — drag a control, watch the source change. Edits are ephemeral and never touch this repo.</sub>
 
 </div>
 
